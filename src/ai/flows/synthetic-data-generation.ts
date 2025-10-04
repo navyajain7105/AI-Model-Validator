@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 
 const SyntheticDataInputSchema = z.object({
@@ -48,6 +49,13 @@ const prompt = ai.definePrompt({
   The output must be valid JSON format.
   Ensure the generated data is realistic and suitable for evaluating AI diagnostic models.
   `,
+  // Specify the model and enable JSON mode for reliable output.
+  model: googleAI.model('gemini-1.5-flash'),
+  config: {
+    response: {
+      format: 'json',
+    },
+  },
 });
 
 const generateSyntheticDataFlow = ai.defineFlow(
