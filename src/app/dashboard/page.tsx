@@ -1,16 +1,19 @@
 'use client';
 
-import { useUser, useAuth } from '@/firebase';
+import { useUser, useAuth, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Loader } from 'lucide-react';
 import { signOut } from 'firebase/auth';
 import { UploadModelDialog } from '@/components/dashboard/upload-model-dialog';
+import { collection } from 'firebase/firestore';
+import { ModelsTable } from '@/components/dashboard/models-table';
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const [isUploadDialogOpen, setUploadDialogOpen] = useState(false);
 
@@ -19,6 +22,13 @@ export default function DashboardPage() {
       router.replace('/login');
     }
   }, [user, isUserLoading, router]);
+
+  const modelsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'users', user.uid, 'models');
+  }, [firestore, user]);
+
+  const { data: models, isLoading: isLoadingModels } = useCollection(modelsQuery);
 
   const handleLogout = async () => {
     try {
@@ -52,22 +62,34 @@ export default function DashboardPage() {
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6">
-          <div className="flex items-center">
-            <h1 className="text-lg font-semibold md:text-2xl">Welcome to your Dashboard</h1>
+          <div className="flex items-center justify-between">
+            <h1 className="text-lg font-semibold md:text-2xl">Your Models</h1>
+            <Button onClick={() => setUploadDialogOpen(true)}>Upload Model</Button>
           </div>
-          <div
-            className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm mt-4"
-          >
-            <div className="flex flex-col items-center gap-1 text-center p-8">
-              <h3 className="text-2xl font-bold tracking-tight">
-                You have no models yet.
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                Get started by uploading your first model.
-              </p>
-              <Button className="mt-4" onClick={() => setUploadDialogOpen(true)}>Upload Model</Button>
+          {isLoadingModels && (
+            <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm mt-4">
+              <Loader className="h-8 w-8 animate-spin" />
             </div>
-          </div>
+          )}
+          {!isLoadingModels && models && models.length > 0 ? (
+            <ModelsTable models={models} />
+          ) : (
+            !isLoadingModels && (
+              <div
+                className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm mt-4"
+              >
+                <div className="flex flex-col items-center gap-1 text-center p-8">
+                  <h3 className="text-2xl font-bold tracking-tight">
+                    You have no models yet.
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Get started by uploading your first model.
+                  </p>
+                  <Button className="mt-4" onClick={() => setUploadDialogOpen(true)}>Upload Model</Button>
+                </div>
+              </div>
+            )
+          )}
         </main>
       </div>
       <UploadModelDialog open={isUploadDialogOpen} onOpenChange={setUploadDialogOpen} />
