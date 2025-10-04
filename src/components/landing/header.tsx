@@ -33,7 +33,7 @@ export default function Header() {
 
         <div className="flex flex-1 items-center justify-end space-x-4">
           <Button className="hidden md:inline-flex" asChild>
-            <Link href="#">Request a Demo</Link>
+            <Link href="mailto:demo@example.com">Request a Demo</Link>
           </Button>
           <Sheet>
             <SheetTrigger asChild>
@@ -60,7 +60,7 @@ export default function Header() {
                   ))}
                 </nav>
                 <Button className="mt-8" asChild>
-                  <Link href="#">Request a Demo</Link>
+                  <Link href="mailto:demo@example.com">Request a Demo</Link>
                 </Button>
               </div>
             </SheetContent>

@@ -18,7 +18,7 @@ export default function Cta() {
           </div>
           <div className="p-8 w-full flex justify-center lg:justify-end">
             <Button size="lg" className="w-full lg:w-fit" asChild>
-              <Link href="#">Request a Demo</Link>
+              <Link href="mailto:demo@example.com">Request a Demo</Link>
             </Button>
           </div>
         </div>
