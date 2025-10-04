@@ -9,13 +9,17 @@ import { signOut } from 'firebase/auth';
 import { UploadModelDialog } from '@/components/dashboard/upload-model-dialog';
 import { collection } from 'firebase/firestore';
 import { ModelsTable } from '@/components/dashboard/models-table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { DatasetsTable } from '@/components/dashboard/datasets-table';
+import { UploadDatasetDialog } from '@/components/dashboard/upload-dataset-dialog';
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const firestore = useFirestore();
   const router = useRouter();
-  const [isUploadDialogOpen, setUploadDialogOpen] = useState(false);
+  const [isUploadModelDialogOpen, setUploadModelDialogOpen] = useState(false);
+  const [isUploadDatasetDialogOpen, setUploadDatasetDialogOpen] = useState(false);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -29,6 +33,13 @@ export default function DashboardPage() {
   }, [firestore, user]);
 
   const { data: models, isLoading: isLoadingModels } = useCollection(modelsQuery);
+
+  const datasetsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'users', user.uid, 'datasets');
+  }, [firestore, user]);
+
+  const { data: datasets, isLoading: isLoadingDatasets } = useCollection(datasetsQuery);
 
   const handleLogout = async () => {
     try {
@@ -62,37 +73,76 @@ export default function DashboardPage() {
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6">
-          <div className="flex items-center justify-between">
-            <h1 className="text-lg font-semibold md:text-2xl">Your Models</h1>
-            <Button onClick={() => setUploadDialogOpen(true)}>Upload Model</Button>
-          </div>
-          {isLoadingModels && (
-            <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm mt-4">
-              <Loader className="h-8 w-8 animate-spin" />
-            </div>
-          )}
-          {!isLoadingModels && models && models.length > 0 ? (
-            <ModelsTable models={models} />
-          ) : (
-            !isLoadingModels && (
-              <div
-                className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm mt-4"
-              >
-                <div className="flex flex-col items-center gap-1 text-center p-8">
-                  <h3 className="text-2xl font-bold tracking-tight">
-                    You have no models yet.
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Get started by uploading your first model.
-                  </p>
-                  <Button className="mt-4" onClick={() => setUploadDialogOpen(true)}>Upload Model</Button>
-                </div>
+          <Tabs defaultValue="models">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="models">Models</TabsTrigger>
+              <TabsTrigger value="datasets">Datasets</TabsTrigger>
+            </TabsList>
+            <TabsContent value="models">
+              <div className="flex items-center justify-between mt-4">
+                <h1 className="text-lg font-semibold md:text-2xl">Your Models</h1>
+                <Button onClick={() => setUploadModelDialogOpen(true)}>Upload Model</Button>
               </div>
-            )
-          )}
+              {isLoadingModels && (
+                <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm mt-4">
+                  <Loader className="h-8 w-8 animate-spin" />
+                </div>
+              )}
+              {!isLoadingModels && models && models.length > 0 ? (
+                <ModelsTable models={models} />
+              ) : (
+                !isLoadingModels && (
+                  <div
+                    className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm mt-4"
+                  >
+                    <div className="flex flex-col items-center gap-1 text-center p-8">
+                      <h3 className="text-2xl font-bold tracking-tight">
+                        You have no models yet.
+                      </h3>
+                      <p className="text-sm text-muted-foreground">
+                        Get started by uploading your first model.
+                      </p>
+                      <Button className="mt-4" onClick={() => setUploadModelDialogOpen(true)}>Upload Model</Button>
+                    </div>
+                  </div>
+                )
+              )}
+            </TabsContent>
+            <TabsContent value="datasets">
+               <div className="flex items-center justify-between mt-4">
+                <h1 className="text-lg font-semibold md:text-2xl">Your Datasets</h1>
+                <Button onClick={() => setUploadDatasetDialogOpen(true)}>Upload Dataset</Button>
+              </div>
+              {isLoadingDatasets && (
+                <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm mt-4">
+                  <Loader className="h-8 w-8 animate-spin" />
+                </div>
+              )}
+              {!isLoadingDatasets && datasets && datasets.length > 0 ? (
+                <DatasetsTable datasets={datasets} />
+              ) : (
+                !isLoadingDatasets && (
+                  <div
+                    className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm mt-4"
+                  >
+                    <div className="flex flex-col items-center gap-1 text-center p-8">
+                      <h3 className="text-2xl font-bold tracking-tight">
+                        You have no datasets yet.
+                      </h3>
+                      <p className="text-sm text-muted-foreground">
+                        Get started by uploading your first dataset.
+                      </p>
+                      <Button className="mt-4" onClick={() => setUploadDatasetDialogOpen(true)}>Upload Dataset</Button>
+                    </div>
+                  </div>
+                )
+              )}
+            </TabsContent>
+          </Tabs>
         </main>
       </div>
-      <UploadModelDialog open={isUploadDialogOpen} onOpenChange={setUploadDialogOpen} />
+      <UploadModelDialog open={isUploadModelDialogOpen} onOpenChange={setUploadModelDialogOpen} />
+      <UploadDatasetDialog open={isUploadDatasetDialogOpen} onOpenChange={setUploadDatasetDialogOpen} />
     </>
   );
 }

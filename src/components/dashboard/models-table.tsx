@@ -19,6 +19,7 @@ import {
 import { WithId, useFirestore, useUser, deleteDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 interface Model {
   modelName: string;
@@ -52,16 +53,8 @@ export function ModelsTable({ models }: ModelsTableProps) {
     });
   };
 
-  const handleRunEvaluation = (modelId: string) => {
-    console.log(`Running evaluation for model: ${modelId}`);
-    toast({
-      title: 'Not Implemented',
-      description: 'Running evaluations is not yet implemented.',
-    });
-  };
-
   const handleViewDetails = (modelId: string) => {
-    console.log(`Viewing details for model: ${modelId}`);
+    // This will be implemented in a future step
     toast({
       title: 'Not Implemented',
       description: 'Viewing model details is not yet implemented.',
@@ -97,8 +90,8 @@ export function ModelsTable({ models }: ModelsTableProps) {
                     <DropdownMenuItem onClick={() => handleViewDetails(model.id)}>
                       View Details
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleRunEvaluation(model.id)}>
-                      Run Evaluation
+                    <DropdownMenuItem asChild>
+                      <Link href={`/dashboard/evaluations/${model.id}`}>Run Evaluation</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       className="text-red-500"
