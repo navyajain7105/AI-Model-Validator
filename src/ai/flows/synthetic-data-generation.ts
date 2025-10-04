@@ -49,8 +49,7 @@ const prompt = ai.definePrompt({
   The output must be valid JSON format.
   Ensure the generated data is realistic and suitable for evaluating AI diagnostic models.
   `,
-  // Specify the model and enable JSON mode for reliable output.
-  model: googleAI.model('gemini-pro'),
+  // Enable JSON mode for reliable output.
   config: {
     responseMimeType: 'application/json',
   },
