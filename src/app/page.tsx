@@ -1,23 +1,27 @@
-import Header from "@/components/landing/header";
-import Hero from "@/components/landing/hero";
-import Workflow from "@/components/landing/workflow";
-import Metrics from "@/components/landing/metrics";
-import MedGemma from "@/components/landing/med-gemma";
-import Cta from "@/components/landing/cta";
-import Footer from "@/components/landing/footer";
+'use client';
+
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { Loader } from 'lucide-react';
 
 export default function Home() {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading) {
+      if (user) {
+        router.replace('/dashboard');
+      } else {
+        router.replace('/login');
+      }
+    }
+  }, [user, isUserLoading, router]);
+
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <Header />
-      <main className="flex-1">
-        <Hero />
-        <Workflow />
-        <Metrics />
-        <MedGemma />
-        <Cta />
-      </main>
-      <Footer />
+    <div className="flex h-screen items-center justify-center">
+      <Loader className="h-12 w-12 animate-spin" />
     </div>
   );
 }
