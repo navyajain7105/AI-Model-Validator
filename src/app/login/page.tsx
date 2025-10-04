@@ -22,6 +22,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
+import { FirebaseError } from 'firebase/app';
 
 const formSchema = z.object({
   email: z.string().email({
@@ -53,12 +54,28 @@ export default function LoginPage() {
   }, [user, isUserLoading, router]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    initiateEmailSignIn(auth, values.email, values.password);
-    // The auth state change will be handled by the useUser hook and redirect.
-    // We can show a toast to indicate the login process has started.
     toast({
       title: 'Logging in...',
       description: 'You will be redirected shortly.',
+    });
+    initiateEmailSignIn(auth, values.email, values.password)
+        .catch((error: FirebaseError) => {
+            let title = 'An unknown error occurred.';
+            let description = 'Please try again.';
+
+            if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+                title = 'Invalid Credentials';
+                description = 'Please check your email and password and try again.';
+            } else if (error.code === 'auth/too-many-requests') {
+                title = 'Too many login attempts';
+                description = 'Please try again later.';
+            }
+            
+            toast({
+                variant: 'destructive',
+                title: title,
+                description: description,
+            });
     });
   }
   

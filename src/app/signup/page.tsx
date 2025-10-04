@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect } from 'react';
+import { FirebaseError } from 'firebase/app';
 
 const formSchema = z.object({
   email: z.string().email({
@@ -52,10 +53,28 @@ export default function SignupPage() {
   }, [user, isUserLoading, router]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    initiateEmailSignUp(auth, values.email, values.password);
     toast({
         title: 'Creating account...',
         description: 'You will be logged in and redirected shortly.',
+    });
+    initiateEmailSignUp(auth, values.email, values.password)
+    .catch((error: FirebaseError) => {
+        let title = 'An unknown error occurred.';
+        let description = 'Please try again.';
+
+        if (error.code === 'auth/email-already-in-use') {
+            title = 'Email already in use';
+            description = 'Please try logging in or use a different email.';
+        } else if (error.code === 'auth/weak-password') {
+            title = 'Weak Password';
+            description = 'Password should be at least 6 characters.';
+        }
+        
+        toast({
+            variant: 'destructive',
+            title: title,
+            description: description,
+        });
     });
   }
 
