@@ -1,0 +1,158 @@
+'use client';
+import { useEffect } from 'react';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useRouter, useParams } from 'next/navigation';
+import { doc } from 'firebase/firestore';
+import { Loader, ArrowLeft, FileText, Bot, Download } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '@/components/ui/table';
+
+export default function EvaluationResultPage() {
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+  const router = useRouter();
+  const params = useParams();
+  const { evaluationId } = params;
+
+  const evaluationRef = useMemoFirebase(() => {
+    if (!user || !evaluationId) return null;
+    return doc(firestore, 'users', user.uid, 'evaluations', evaluationId as string);
+  }, [firestore, user, evaluationId]);
+
+  const { data: evaluation, isLoading: isLoadingEvaluation } = useDoc(evaluationRef);
+  
+  const modelRef = useMemoFirebase(() => {
+    if (!user || !evaluation) return null;
+    return doc(firestore, 'users', user.uid, 'models', evaluation.modelId);
+  }, [firestore, user, evaluation]);
+  const { data: model, isLoading: isLoadingModel } = useDoc(modelRef);
+  
+  const datasetRef = useMemoFirebase(() => {
+    if (!user || !evaluation) return null;
+    return doc(firestore, 'users', user.uid, 'datasets', evaluation.datasetId);
+  }, [firestore, user, evaluation]);
+  const { data: dataset, isLoading: isLoadingDataset } = useDoc(datasetRef);
+
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.replace('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+
+  if (isUserLoading || isLoadingEvaluation || isLoadingModel || isLoadingDataset || !evaluation || !model || !dataset) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader className="h-12 w-12 animate-spin" />
+      </div>
+    );
+  }
+  
+  const getStatus = () => {
+    if (evaluation.accuracy > 0.9 && evaluation.f1Score > 0.9 && evaluation.demographicParityDifference < 0.1) {
+        return { text: "Pass", color: "bg-green-500" };
+    }
+    if (evaluation.accuracy > 0.8 && evaluation.f1Score > 0.8) {
+        return { text: "Needs Review", color: "bg-yellow-500" };
+    }
+    return { text: "Fail", color: "bg-red-500" };
+  }
+
+  const status = getStatus();
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="flex h-16 items-center justify-between border-b bg-background px-4 md:px-6">
+        <div className="flex items-center gap-4">
+            <Button variant="ghost" onClick={() => router.back()} size="icon">
+                <ArrowLeft />
+            </Button>
+            <h1 className="text-xl font-semibold">Evaluation Result</h1>
+        </div>
+        <div className="flex items-center gap-2">
+            <Button variant="outline"><Bot className="mr-2 h-4 w-4" /> Get Insights</Button>
+            <Button><Download className="mr-2 h-4 w-4" /> Download Report</Button>
+        </div>
+      </header>
+      <main className="flex-1 p-4 md:p-6 lg:p-8">
+        <div className="max-w-6xl mx-auto space-y-6">
+          <Card>
+            <CardHeader>
+              <div className="flex justify-between items-start">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileText />
+                    {model.modelName}
+                  </CardTitle>
+                  <CardDescription>
+                    Evaluated on {dataset.dataName} on {new Date(evaluation.evaluationDate).toLocaleString()}
+                  </CardDescription>
+                </div>
+                <Badge className={`${status.color} text-white`}>{status.text}</Badge>
+              </div>
+            </CardHeader>
+          </Card>
+          
+          <div className="grid md:grid-cols-3 gap-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Performance Metrics</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableBody>
+                            <TableRow><TableCell>Accuracy</TableCell><TableCell className="text-right font-medium">{(evaluation.accuracy * 100).toFixed(2)}%</TableCell></TableRow>
+                            <TableRow><TableCell>Precision</TableCell><TableCell className="text-right font-medium">{(evaluation.precision * 100).toFixed(2)}%</TableCell></TableRow>
+                            <TableRow><TableCell>Recall</TableCell><TableCell className="text-right font-medium">{(evaluation.recall * 100).toFixed(2)}%</TableCell></TableRow>
+                            <TableRow><TableCell>Specificity</TableCell><TableCell className="text-right font-medium">{(evaluation.specificity * 100).toFixed(2)}%</TableCell></TableRow>
+                            <TableRow><TableCell>F1 Score</TableCell><TableCell className="text-right font-medium">{evaluation.f1Score.toFixed(3)}</TableCell></TableRow>
+                            <TableRow><TableCell>ROC-AUC</TableCell><TableCell className="text-right font-medium">{evaluation.rocAuc.toFixed(3)}</TableCell></TableRow>
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Fairness & Bias</CardTitle>
+                </CardHeader>
+                <CardContent>
+                     <Table>
+                        <TableBody>
+                            <TableRow><TableCell>Equal Opportunity Difference</TableCell><TableCell className="text-right font-medium">{evaluation.equalOpportunityDifference.toFixed(3)}</TableCell></TableRow>
+                            <TableRow><TableCell>Demographic Parity Difference</TableCell><TableCell className="text-right font-medium">{evaluation.demographicParityDifference.toFixed(3)}</TableCell></TableRow>
+                            <TableRow><TableCell>Disparate Impact Ratio</TableCell><TableCell className="text-right font-medium">{evaluation.disparateImpactRatio.toFixed(3)}</TableCell></TableRow>
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Operational Metrics</CardTitle>
+                </CardHeader>
+                <CardContent>
+                     <Table>
+                        <TableBody>
+                            <TableRow><TableCell>Inference Latency</TableCell><TableCell className="text-right font-medium">{evaluation.inferenceLatency.toFixed(2)} ms</TableCell></TableRow>
+                            <TableRow><TableCell>Resource Usage</TableCell><TableCell className="text-right font-medium">{evaluation.resourceUsage.toFixed(2)} MB</TableCell></TableRow>
+                            <TableRow><TableCell>Throughput</TableCell><TableCell className="text-right font-medium">{evaluation.throughput.toFixed(2)} req/s</TableCell></TableRow>
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
