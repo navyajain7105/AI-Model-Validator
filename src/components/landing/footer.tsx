@@ -1,7 +1,15 @@
+'use client';
 import { Bot } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function Footer() {
+  const [year, setYear] = useState(new Date().getFullYear());
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
   return (
     <footer id="footer" className="border-t">
       <div className="container py-12">
@@ -83,7 +91,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-8 border-t pt-8 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} AI Model Validator. All rights reserved.
+          © {year} AI Model Validator. All rights reserved.
         </div>
       </div>
     </footer>
