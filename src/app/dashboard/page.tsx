@@ -4,7 +4,7 @@ import { useUser, useAuth, useCollection, useFirestore, useMemoFirebase } from '
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Loader } from 'lucide-react';
+import { Loader, Sparkles } from 'lucide-react';
 import { signOut } from 'firebase/auth';
 import { UploadModelDialog } from '@/components/dashboard/upload-model-dialog';
 import { collection } from 'firebase/firestore';
@@ -12,6 +12,7 @@ import { ModelsTable } from '@/components/dashboard/models-table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DatasetsTable } from '@/components/dashboard/datasets-table';
 import { UploadDatasetDialog } from '@/components/dashboard/upload-dataset-dialog';
+import { GenerateSyntheticDataDialog } from '@/components/dashboard/generate-synthetic-data-dialog';
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
@@ -20,6 +21,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const [isUploadModelDialogOpen, setUploadModelDialogOpen] = useState(false);
   const [isUploadDatasetDialogOpen, setUploadDatasetDialogOpen] = useState(false);
+  const [isGenerateDataDialogOpen, setGenerateDataDialogOpen] = useState(false);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -111,7 +113,10 @@ export default function DashboardPage() {
             <TabsContent value="datasets">
                <div className="flex items-center justify-between mt-4">
                 <h1 className="text-lg font-semibold md:text-2xl">Your Datasets</h1>
-                <Button onClick={() => setUploadDatasetDialogOpen(true)}>Upload Dataset</Button>
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" onClick={() => setGenerateDataDialogOpen(true)}><Sparkles className="mr-2 h-4 w-4" />Generate Data</Button>
+                    <Button onClick={() => setUploadDatasetDialogOpen(true)}>Upload Dataset</Button>
+                </div>
               </div>
               {isLoadingDatasets && (
                 <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm mt-4">
@@ -130,9 +135,15 @@ export default function DashboardPage() {
                         You have no datasets yet.
                       </h3>
                       <p className="text-sm text-muted-foreground">
-                        Get started by uploading your first dataset.
+                        Get started by uploading or generating a dataset.
                       </p>
-                      <Button className="mt-4" onClick={() => setUploadDatasetDialogOpen(true)}>Upload Dataset</Button>
+                      <div className="flex items-center gap-4 mt-4">
+                        <Button onClick={() => setUploadDatasetDialogOpen(true)}>Upload Dataset</Button>
+                        <Button variant="secondary" onClick={() => setGenerateDataDialogOpen(true)}>
+                            <Sparkles className="mr-2 h-4 w-4" />
+                            Generate Data
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 )
@@ -143,6 +154,7 @@ export default function DashboardPage() {
       </div>
       <UploadModelDialog open={isUploadModelDialogOpen} onOpenChange={setUploadModelDialogOpen} />
       <UploadDatasetDialog open={isUploadDatasetDialogOpen} onOpenChange={setUploadDatasetDialogOpen} />
+      <GenerateSyntheticDataDialog open={isGenerateDataDialogOpen} onOpenChange={setGenerateDataDialogOpen} />
     </>
   );
 }
