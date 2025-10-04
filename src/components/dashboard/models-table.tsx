@@ -16,7 +16,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { WithId } from '@/firebase';
+import { WithId, useFirestore, useUser, deleteDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 interface Model {
   modelName: string;
@@ -29,6 +31,43 @@ interface ModelsTableProps {
 }
 
 export function ModelsTable({ models }: ModelsTableProps) {
+  const firestore = useFirestore();
+  const { user } = useUser();
+  const { toast } = useToast();
+
+  const handleDelete = (modelId: string, modelName: string) => {
+    if (!user) {
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Error',
+        description: 'You must be logged in to delete a model.',
+      });
+      return;
+    }
+    const modelRef = doc(firestore, 'users', user.uid, 'models', modelId);
+    deleteDocumentNonBlocking(modelRef);
+    toast({
+      title: 'Model Deleted',
+      description: `${modelName} has been successfully deleted.`,
+    });
+  };
+
+  const handleRunEvaluation = (modelId: string) => {
+    console.log(`Running evaluation for model: ${modelId}`);
+    toast({
+      title: 'Not Implemented',
+      description: 'Running evaluations is not yet implemented.',
+    });
+  };
+
+  const handleViewDetails = (modelId: string) => {
+    console.log(`Viewing details for model: ${modelId}`);
+    toast({
+      title: 'Not Implemented',
+      description: 'Viewing model details is not yet implemented.',
+    });
+  };
+
   return (
     <div className="mt-4 border rounded-lg">
       <Table>
@@ -55,9 +94,16 @@ export function ModelsTable({ models }: ModelsTableProps) {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem>View Details</DropdownMenuItem>
-                    <DropdownMenuItem>Run Evaluation</DropdownMenuItem>
-                    <DropdownMenuItem className="text-red-500">
+                    <DropdownMenuItem onClick={() => handleViewDetails(model.id)}>
+                      View Details
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleRunEvaluation(model.id)}>
+                      Run Evaluation
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="text-red-500"
+                      onClick={() => handleDelete(model.id, model.modelName)}
+                    >
                       Delete
                     </DropdownMenuItem>
                   </DropdownMenuContent>
