@@ -1,0 +1,160 @@
+/**
+ * @file Firestore Security Rules for AI Model Validator Tool
+ *
+ * @core_philosophy This ruleset enforces a strict user-ownership model. Each user has complete control over their own data, including user profiles, models, datasets, and evaluations. No cross-user access is permitted.
+ * @data_structure All data is nested under `/users/{userId}`, creating a private data tree for each user. This includes models (`/users/{userId}/models/{modelId}`), datasets (`/users/{userId}/datasets/{datasetId}`), and evaluations (`/users/{userId}/evaluations/{evaluationId}`).
+ * @key_security_decisions
+ *   - User listing is disallowed to prevent information disclosure.
+ *   - Write access is strictly limited to the owner of the data, based on the `userId` path segment.
+ *   - The rules are designed to scale linearly with the number of users, as each user's data is isolated within their own path.
+ * @denormalization All access control decisions are based on the path. No additional data is denormalized, as path-based authorization is sufficient.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Enforces access control for user profiles.
+     * @path /users/{userId}
+     * @allow (create) Authenticated user can create their own profile if the userId matches their auth UID.
+     * @allow (get) Authenticated user can read their own profile.
+     * @allow (update) Authenticated user can update their own profile.
+     * @allow (delete) Authenticated user can delete their own profile.
+     * @deny (create) Anonymous user cannot create a profile.
+     * @deny (get) Authenticated user cannot read another user's profile.
+     * @deny (update) Authenticated user cannot update another user's profile.
+     * @deny (delete) Authenticated user cannot delete another user's profile.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      // Verifies that the user is signed in.
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Verifies that the user ID matches the authenticated user's UID.
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Verifies that the user is signed in and is the owner of the profile.
+      function isExistingOwner(userId) {
+        return isSignedIn() && isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Enforces access control for models.
+     * @path /users/{userId}/models/{modelId}
+     * @allow (create) Authenticated user can create their own model under their user ID.
+     * @allow (get) Authenticated user can read their own model.
+     * @allow (update) Authenticated user can update their own model.
+     * @allow (delete) Authenticated user can delete their own model.
+     * @deny (create) Anonymous user cannot create a model.
+     * @deny (get) Authenticated user cannot read another user's model.
+     * @deny (update) Authenticated user cannot update another user's model.
+     * @deny (delete) Authenticated user cannot delete another user's model.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/models/{modelId} {
+      // Verifies that the user is signed in.
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Verifies that the user ID matches the authenticated user's UID.
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+       // Verifies that the user is signed in and is the owner of the profile.
+      function isExistingOwner(userId) {
+        return isSignedIn() && isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Enforces access control for datasets.
+     * @path /users/{userId}/datasets/{datasetId}
+     * @allow (create) Authenticated user can create their own dataset under their user ID.
+     * @allow (get) Authenticated user can read their own dataset.
+     * @allow (update) Authenticated user can update their own dataset.
+     * @allow (delete) Authenticated user can delete their own dataset.
+     * @deny (create) Anonymous user cannot create a dataset.
+     * @deny (get) Authenticated user cannot read another user's dataset.
+     * @deny (update) Authenticated user cannot update another user's dataset.
+     * @deny (delete) Authenticated user cannot delete another user's dataset.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/datasets/{datasetId} {
+      // Verifies that the user is signed in.
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Verifies that the user ID matches the authenticated user's UID.
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+       // Verifies that the user is signed in and is the owner of the profile.
+      function isExistingOwner(userId) {
+        return isSignedIn() && isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Enforces access control for evaluations.
+     * @path /users/{userId}/evaluations/{evaluationId}
+     * @allow (create) Authenticated user can create their own evaluation under their user ID.
+     * @allow (get) Authenticated user can read their own evaluation.
+     * @allow (update) Authenticated user can update their own evaluation.
+     * @allow (delete) Authenticated user can delete their own evaluation.
+     * @deny (create) Anonymous user cannot create an evaluation.
+     * @deny (get) Authenticated user cannot read another user's evaluation.
+     * @deny (update) Authenticated user cannot update another user's evaluation.
+     * @deny (delete) Authenticated user cannot delete another user's evaluation.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/evaluations/{evaluationId} {
+      // Verifies that the user is signed in.
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Verifies that the user ID matches the authenticated user's UID.
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+       // Verifies that the user is signed in and is the owner of the profile.
+      function isExistingOwner(userId) {
+        return isSignedIn() && isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}

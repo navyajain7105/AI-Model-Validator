@@ -1,0 +1,301 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the AI Model Validator tool.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's username."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "The date and time the user registered.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "registrationDate"
+      ]
+    },
+    "Model": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Model",
+      "type": "object",
+      "description": "Represents an AI model uploaded by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Model entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Model)"
+        },
+        "uploadDate": {
+          "type": "string",
+          "description": "The date and time the model was uploaded.",
+          "format": "date-time"
+        },
+        "modelName": {
+          "type": "string",
+          "description": "The name of the AI model file."
+        },
+        "filePath": {
+          "type": "string",
+          "description": "The path to access the AI model file."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "uploadDate",
+        "modelName",
+        "filePath"
+      ]
+    },
+    "Dataset": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Dataset",
+      "type": "object",
+      "description": "Represents a dataset uploaded or generated for model validation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Dataset entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Dataset)"
+        },
+        "uploadDate": {
+          "type": "string",
+          "description": "The date and time the dataset was uploaded or generated.",
+          "format": "date-time"
+        },
+        "dataName": {
+          "type": "string",
+          "description": "The name of the dataset."
+        },
+        "dataType": {
+          "type": "string",
+          "description": "Type of dataset (e.g., Real, Synthetic)."
+        },
+        "filePath": {
+          "type": "string",
+          "description": "The path to access the data file."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "uploadDate",
+        "dataName",
+        "dataType",
+        "filePath"
+      ]
+    },
+    "Evaluation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Evaluation",
+      "type": "object",
+      "description": "Represents the results of a model evaluation run.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Evaluation entity."
+        },
+        "modelId": {
+          "type": "string",
+          "description": "Reference to Model. (Relationship: Model 1:N Evaluation)"
+        },
+        "datasetId": {
+          "type": "string",
+          "description": "Reference to Dataset. (Relationship: Dataset 1:N Evaluation)"
+        },
+        "evaluationDate": {
+          "type": "string",
+          "description": "The date and time the evaluation was run.",
+          "format": "date-time"
+        },
+        "accuracy": {
+          "type": "number",
+          "description": "The accuracy of the model on the dataset."
+        },
+        "precision": {
+          "type": "number",
+          "description": "The precision of the model on the dataset."
+        },
+        "recall": {
+          "type": "number",
+          "description": "The recall of the model on the dataset."
+        },
+        "specificity": {
+          "type": "number",
+          "description": "The specificity of the model on the dataset."
+        },
+        "f1Score": {
+          "type": "number",
+          "description": "The F1 score of the model on the dataset."
+        },
+        "rocAuc": {
+          "type": "number",
+          "description": "The ROC-AUC score of the model on the dataset."
+        },
+        "equalOpportunityDifference": {
+          "type": "number",
+          "description": "The equal opportunity difference metric."
+        },
+        "demographicParityDifference": {
+          "type": "number",
+          "description": "The demographic parity difference metric."
+        },
+        "disparateImpactRatio": {
+          "type": "number",
+          "description": "The disparate impact ratio metric."
+        },
+        "inferenceLatency": {
+          "type": "number",
+          "description": "The inference latency of the model."
+        },
+        "resourceUsage": {
+          "type": "number",
+          "description": "The resource usage during model inference."
+        },
+        "throughput": {
+          "type": "number",
+          "description": "The throughput of the model."
+        },
+        "resultDashboardLink": {
+          "type": "string",
+          "description": "The link of the evaluation result on the dashboard."
+        },
+        "reportPath": {
+          "type": "string",
+          "description": "The path to access the PDF report."
+        }
+      },
+      "required": [
+        "id",
+        "modelId",
+        "datasetId",
+        "evaluationDate",
+        "accuracy",
+        "precision",
+        "recall",
+        "specificity",
+        "f1Score",
+        "rocAuc",
+        "equalOpportunityDifference",
+        "demographicParityDifference",
+        "disparateImpactRatio",
+        "inferenceLatency",
+        "resourceUsage",
+        "throughput",
+        "resultDashboardLink",
+        "reportPath"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile data. Only the user can read/write their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/models/{modelId}",
+        "definition": {
+          "entityName": "Model",
+          "schema": {
+            "$ref": "#/backend/entities/Model"
+          },
+          "description": "Stores AI models uploaded by the user. Only the user can read/write their models.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "modelId",
+              "description": "The unique identifier for the model."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/datasets/{datasetId}",
+        "definition": {
+          "entityName": "Dataset",
+          "schema": {
+            "$ref": "#/backend/entities/Dataset"
+          },
+          "description": "Stores datasets uploaded or generated by the user. Only the user can read/write their datasets.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "datasetId",
+              "description": "The unique identifier for the dataset."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/evaluations/{evaluationId}",
+        "definition": {
+          "entityName": "Evaluation",
+          "schema": {
+            "$ref": "#/backend/entities/Evaluation"
+          },
+          "description": "Stores evaluation results for models and datasets owned by the user. Only the user can read/write their evaluations.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "evaluationId",
+              "description": "The unique identifier for the evaluation."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure data isolation and clear ownership based on the user ID. Each user will have their own collections for models, datasets, and evaluations, ensuring that data access is limited to the owning user. This approach simplifies security rules and eliminates the need for complex authorization logic. By structuring data in this way, we achieve authorization independence (Strategy A) because each document's access control is determined solely by its location within the user's dedicated path, eliminating the need for `get()` calls to parent documents. Segregation (Strategy B) is achieved since each collection under a user path will contain data with the same access needs (private to the user). QAPs (Rules are not filters) is achieved since list operations can be securely performed on each of the collections under a given user path. It also provides straightforward scalability and debuggability. Since data access is based on path ownership, indexing and query optimization are also simplified."
+  }
+}
