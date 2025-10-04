@@ -52,9 +52,7 @@ const prompt = ai.definePrompt({
   // Specify the model and enable JSON mode for reliable output.
   model: googleAI.model('gemini-1.5-flash'),
   config: {
-    response: {
-      format: 'json',
-    },
+    responseMimeType: 'application/json',
   },
 });
 
