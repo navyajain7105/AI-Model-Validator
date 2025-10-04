@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {googleAI} from '@genkit-ai/google-genai';
 
 const SyntheticDataInputSchema = z.object({
   description: z
@@ -60,7 +59,6 @@ const generateSyntheticDataFlow = ai.defineFlow(
     name: 'generateSyntheticDataFlow',
     inputSchema: SyntheticDataInputSchema,
     outputSchema: SyntheticDataOutputSchema,
-    plugins: [googleAI()],
   },
   async input => {
     const {output} = await prompt(input);
