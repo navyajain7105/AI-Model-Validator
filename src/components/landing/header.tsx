@@ -16,7 +16,7 @@ export default function Header() {
         <div className="mr-4 flex items-center">
           <Link href="/" className="mr-6 flex items-center space-x-2">
             <Bot className="h-6 w-6 text-primary" />
-            <span className="font-bold">AI Model Validator</span>
+            <span className="font-bold">Healthcare AI Model Validator</span>
           </Link>
           <nav className="hidden gap-6 md:flex">
             {navLinks.map((link) => (
@@ -46,7 +46,7 @@ export default function Header() {
               <div className="flex flex-col pt-8">
                 <div className="mb-8 flex items-center space-x-2">
                   <Bot className="h-6 w-6 text-primary" />
-                  <span className="font-bold">AI Model Validator</span>
+                  <span className="font-bold">Healthcare AI Model Validator</span>
                 </div>
                 <nav className="flex flex-col gap-4">
                   {navLinks.map((link) => (

@@ -17,7 +17,7 @@ export default function Footer() {
           <div>
             <Link href="/" className="flex items-center space-x-2">
               <Bot className="h-6 w-6 text-primary" />
-              <span className="text-lg font-bold">AI Model Validator</span>
+              <span className="text-lg font-bold">Healthcare AI Model Validator</span>
             </Link>
             <p className="mt-4 text-muted-foreground">
               Validating the future of healthcare, one model at a time.
@@ -91,7 +91,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-8 border-t pt-8 text-center text-sm text-muted-foreground">
-          © {year} AI Model Validator. All rights reserved.
+          © {year} Healthcare AI Model Validator. All rights reserved.
         </div>
       </div>
     </footer>

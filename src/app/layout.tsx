@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'AI Model Validator',
+  title: 'Healthcare AI Model Validator',
   description: 'Model Validation Tool for AI-based Healthcare Diagnostic Systems',
 };
 
