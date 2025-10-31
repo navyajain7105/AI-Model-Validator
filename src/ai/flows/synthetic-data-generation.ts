@@ -22,10 +22,10 @@ const SyntheticDataInputSchema = z.object({
 export type SyntheticDataInput = z.infer<typeof SyntheticDataInputSchema>;
 
 const SyntheticDataOutputSchema = z.object({
-  syntheticData: z
+  csvData: z
     .string()
     .describe(
-      'The generated synthetic healthcare data in JSON format, suitable for evaluating AI diagnostic models.'
+      'The generated synthetic healthcare data in CSV format, suitable for evaluating AI diagnostic models.'
     ),
 });
 export type SyntheticDataOutput = z.infer<typeof SyntheticDataOutputSchema>;
@@ -45,13 +45,10 @@ const prompt = ai.definePrompt({
   Generate {{amount}} synthetic data records based on the following description:
   {{{description}}}
 
-  The output must be valid JSON format.
+  The output must be a valid CSV format string.
   Ensure the generated data is realistic and suitable for evaluating AI diagnostic models.
+  The first line of the CSV must be the header row.
   `,
-  // Enable JSON mode for reliable output.
-  config: {
-    responseMimeType: 'application/json',
-  },
 });
 
 const generateSyntheticDataFlow = ai.defineFlow(

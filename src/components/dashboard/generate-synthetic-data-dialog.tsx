@@ -53,16 +53,16 @@ export function GenerateSyntheticDataDialog({ open, onOpenChange }: GenerateSynt
     setIsGenerating(true);
     try {
       const result = await generateSyntheticData({ description, amount });
-      const syntheticData = result.syntheticData;
+      const csvData = result.csvData;
       
-      const dataName = `synthetic_data_${new Date().getTime()}.json`;
+      const dataName = `synthetic_data_${new Date().getTime()}.csv`;
       const datasetData = {
         userId: user.uid,
         dataName: dataName,
         uploadDate: new Date().toISOString(),
         filePath: `uploads/datasets/${user.uid}/${dataName}`,
         dataType: 'Synthetic',
-        content: syntheticData,
+        content: csvData,
       };
 
       const datasetsCollection = collection(firestore, 'users', user.uid, 'datasets');
