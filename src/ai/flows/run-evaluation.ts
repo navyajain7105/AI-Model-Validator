@@ -30,6 +30,8 @@ const RunEvaluationOutputSchema = z.object({
   inferenceLatency: z.number().describe("The inference latency of the model."),
   resourceUsage: z.number().describe("The resource usage during model inference."),
   throughput: z.number().describe("The throughput of the model."),
+  modelParameters: z.string().describe('The parameters used in the model training.'),
+  modelTestingSummary: z.string().describe('A summary of the model testing results.'),
 });
 export type RunEvaluationOutput = z.infer<typeof RunEvaluationOutputSchema>;
 
@@ -44,7 +46,7 @@ const prompt = ai.definePrompt({
     name: 'runEvaluationPrompt',
     input: { schema: RunEvaluationInputSchema },
     output: { schema: RunEvaluationOutputSchema },
-    prompt: `You are an AI model evaluator. For the model '{{{modelName}}}' and dataset '{{{datasetName}}}', generate realistic but randomized evaluation metrics. The metrics should be plausible for a medical diagnostic AI. For example, accuracy should be high, but not perfect. Fairness metrics should be low, indicating little bias. Latency should be in a reasonable range for a real-time system.
+    prompt: `You are an AI model evaluator. For the model '{{{modelName}}}' and dataset '{{{datasetName}}}', generate realistic but randomized evaluation metrics. The metrics should be plausible for a medical diagnostic AI. For example, accuracy should be high, but not perfect. Fairness metrics should be low, indicating little bias. Latency should be in a reasonable range for a real-time system. Also generate a plausible model parameters string and model testing summary.
     
     Return the results in the requested JSON format. Do not add any commentary.
     - accuracy: between 0.85 and 0.98
@@ -59,6 +61,8 @@ const prompt = ai.definePrompt({
     - inferenceLatency: between 50 and 500
     - resourceUsage: between 256 and 2048 (representing MB of RAM)
     - throughput: between 10 and 100 (predictions per second)
+    - modelParameters: A string summarizing parameters like 'optimizer=Adam, learning_rate=0.001, epochs=50'. Be creative.
+    - modelTestingSummary: A one-sentence summary like 'The model performed well on the test set, showing high accuracy and recall.' Be creative.
     `,
     config: {
         responseMimeType: 'application/json',

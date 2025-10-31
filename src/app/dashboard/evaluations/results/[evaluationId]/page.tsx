@@ -75,9 +75,6 @@ export default function EvaluationResultPage() {
         const result = await getMedGemmaModelImprovementInsights({
             ...evaluation,
             resourceUsage: `${evaluation.resourceUsage} MB`,
-            // Placeholder values as they are not stored
-            modelParameters: "Not available",
-            modelTestingSummary: "Not available",
         });
         setChatHistory([{ role: 'model', content: result.recommendations }]);
     } catch(error) {
@@ -105,8 +102,6 @@ export default function EvaluationResultPage() {
              evaluation: {
                 ...evaluation,
                 resourceUsage: `${evaluation.resourceUsage} MB`,
-                modelParameters: "Not available",
-                modelTestingSummary: "Not available",
              },
              history: newHistory,
         };

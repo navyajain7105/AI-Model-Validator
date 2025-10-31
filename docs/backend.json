@@ -187,6 +187,14 @@
         "reportPath": {
           "type": "string",
           "description": "The path to access the PDF report."
+        },
+        "modelParameters": {
+          "type": "string",
+          "description": "The parameters used in the model training."
+        },
+        "modelTestingSummary": {
+          "type": "string",
+          "description": "A summary of the model testing results."
         }
       },
       "required": [
@@ -207,7 +215,9 @@
         "resourceUsage",
         "throughput",
         "resultDashboardLink",
-        "reportPath"
+        "reportPath",
+        "modelParameters",
+        "modelTestingSummary"
       ]
     }
   },
