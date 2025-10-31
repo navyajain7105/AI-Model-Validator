@@ -1,21 +1,22 @@
 'use client';
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { useRouter, useParams } from 'next/navigation';
 import { doc } from 'firebase/firestore';
 import { Loader, ArrowLeft, FileText, Bot, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
-  TableHeader,
-  TableRow,
-  TableHead,
   TableBody,
   TableCell,
+  TableRow,
 } from '@/components/ui/table';
+import { GetInsightsDialog } from '@/components/dashboard/get-insights-dialog';
+import { getMedGemmaModelImprovementInsights } from '@/ai/flows/med-gemma-model-improvement-insights';
+import { useToast } from '@/hooks/use-toast';
+
 
 export default function EvaluationResultPage() {
   const { user, isUserLoading } = useUser();
@@ -23,6 +24,11 @@ export default function EvaluationResultPage() {
   const router = useRouter();
   const params = useParams();
   const { evaluationId } = params;
+  const { toast } = useToast();
+
+  const [isInsightsDialogOpen, setInsightsDialogOpen] = useState(false);
+  const [insights, setInsights] = useState<string | null>(null);
+  const [isGeneratingInsights, setIsGeneratingInsights] = useState(false);
 
   const evaluationRef = useMemoFirebase(() => {
     if (!user || !evaluationId) return null;
@@ -50,6 +56,35 @@ export default function EvaluationResultPage() {
     }
   }, [user, isUserLoading, router]);
 
+  const handleGetInsights = async () => {
+    if (!evaluation) return;
+
+    setIsGeneratingInsights(true);
+    setInsightsDialogOpen(true);
+    setInsights(null);
+
+    try {
+        const result = await getMedGemmaModelImprovementInsights({
+            ...evaluation,
+            resourceUsage: `${evaluation.resourceUsage} MB`,
+            // Placeholder values as they are not stored
+            modelParameters: "Not available",
+            modelTestingSummary: "Not available",
+        });
+        setInsights(result.recommendations);
+    } catch(error) {
+        console.error("Error getting insights:", error);
+        toast({
+            variant: "destructive",
+            title: "Failed to get insights",
+            description: "An unexpected error occurred while generating insights."
+        });
+        setInsights("Failed to generate insights. Please try again later.");
+    } finally {
+        setIsGeneratingInsights(false);
+    }
+  }
+
 
   if (isUserLoading || isLoadingEvaluation || isLoadingModel || isLoadingDataset || !evaluation || !model || !dataset) {
     return (
@@ -72,6 +107,7 @@ export default function EvaluationResultPage() {
   const status = getStatus();
 
   return (
+    <>
     <div className="flex min-h-screen flex-col">
       <header className="flex h-16 items-center justify-between border-b bg-background px-4 md:px-6">
         <div className="flex items-center gap-4">
@@ -81,7 +117,7 @@ export default function EvaluationResultPage() {
             <h1 className="text-xl font-semibold">Evaluation Result</h1>
         </div>
         <div className="flex items-center gap-2">
-            <Button variant="outline"><Bot className="mr-2 h-4 w-4" /> Get Insights</Button>
+            <Button variant="outline" onClick={handleGetInsights} disabled={isGeneratingInsights}><Bot className="mr-2 h-4 w-4" /> Get Insights</Button>
             <Button><Download className="mr-2 h-4 w-4" /> Download Report</Button>
         </div>
       </header>
@@ -154,5 +190,12 @@ export default function EvaluationResultPage() {
         </div>
       </main>
     </div>
+    <GetInsightsDialog
+        open={isInsightsDialogOpen}
+        onOpenChange={setInsightsDialogOpen}
+        insights={insights}
+        isLoading={isGeneratingInsights}
+    />
+    </>
   );
 }
