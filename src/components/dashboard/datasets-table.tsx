@@ -9,7 +9,7 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Database, MoreHorizontal } from 'lucide-react';
+import { Database, Download, MoreHorizontal } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +25,7 @@ interface Dataset {
   dataName: string;
   uploadDate: string;
   dataType: 'Real' | 'Synthetic';
+  content?: string; // Content is available for synthetic datasets
 }
 
 interface DatasetsTableProps {
@@ -53,12 +54,30 @@ export function DatasetsTable({ datasets }: DatasetsTableProps) {
     });
   };
 
-  const handleViewDetails = (datasetId: string) => {
-    console.log(`Viewing details for dataset: ${datasetId}`);
+  const handleDownload = (dataset: WithId<Dataset>) => {
+    if (dataset.dataType !== 'Synthetic' || !dataset.content) {
+      toast({
+        variant: 'destructive',
+        title: 'Download Failed',
+        description: 'Only generated synthetic datasets can be downloaded.',
+      });
+      return;
+    }
+
+    const blob = new Blob([dataset.content], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    if (link.href) {
+      URL.revokeObjectURL(link.href);
+    }
+    link.href = URL.createObjectURL(blob);
+    link.download = dataset.dataName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
     toast({
-      title: 'Not Implemented',
-      description: 'Viewing dataset details is not yet implemented.',
-    });
+        title: 'Download Started',
+        description: `Downloading ${dataset.dataName}...`
+    })
   };
 
   return (
@@ -93,9 +112,12 @@ export function DatasetsTable({ datasets }: DatasetsTableProps) {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => handleViewDetails(dataset.id)}>
-                      View Details
-                    </DropdownMenuItem>
+                    {dataset.dataType === 'Synthetic' && (
+                      <DropdownMenuItem onClick={() => handleDownload(dataset)}>
+                        <Download className="mr-2 h-4 w-4" />
+                        Download
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem
                       className="text-red-500"
                       onClick={() => handleDelete(dataset.id, dataset.dataName)}
