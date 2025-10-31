@@ -15,8 +15,13 @@ import {
 } from '@/components/ui/table';
 import { GetInsightsDialog } from '@/components/dashboard/get-insights-dialog';
 import { getMedGemmaModelImprovementInsights } from '@/ai/flows/med-gemma-model-improvement-insights';
+import { chatWithMedGemma, type MedGemmaChatInput } from '@/ai/flows/med-gemma-chat';
 import { useToast } from '@/hooks/use-toast';
 
+export interface ChatMessage {
+  role: 'user' | 'model';
+  content: string;
+}
 
 export default function EvaluationResultPage() {
   const { user, isUserLoading } = useUser();
@@ -27,7 +32,7 @@ export default function EvaluationResultPage() {
   const { toast } = useToast();
 
   const [isInsightsDialogOpen, setInsightsDialogOpen] = useState(false);
-  const [insights, setInsights] = useState<string | null>(null);
+  const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [isGeneratingInsights, setIsGeneratingInsights] = useState(false);
 
   const evaluationRef = useMemoFirebase(() => {
@@ -55,13 +60,16 @@ export default function EvaluationResultPage() {
       router.replace('/login');
     }
   }, [user, isUserLoading, router]);
-
-  const handleGetInsights = async () => {
+  
+  const handleOpenChat = async () => {
     if (!evaluation) return;
 
-    setIsGeneratingInsights(true);
     setInsightsDialogOpen(true);
-    setInsights(null);
+    // Only fetch initial insights if chat is empty
+    if (chatHistory.length > 0) return;
+
+    setIsGeneratingInsights(true);
+    setChatHistory([]);
 
     try {
         const result = await getMedGemmaModelImprovementInsights({
@@ -71,18 +79,53 @@ export default function EvaluationResultPage() {
             modelParameters: "Not available",
             modelTestingSummary: "Not available",
         });
-        setInsights(result.recommendations);
+        setChatHistory([{ role: 'model', content: result.recommendations }]);
     } catch(error) {
-        console.error("Error getting insights:", error);
+        console.error("Error getting initial insights:", error);
         toast({
             variant: "destructive",
             title: "Failed to get insights",
             description: "An unexpected error occurred while generating insights."
         });
-        setInsights("Failed to generate insights. Please try again later.");
+        setChatHistory([{ role: 'model', content: "Failed to generate insights. Please try again later." }]);
     } finally {
         setIsGeneratingInsights(false);
     }
+  }
+
+  const handleSendMessage = async (message: string) => {
+    if (!evaluation) return;
+
+    const newHistory: ChatMessage[] = [...chatHistory, { role: 'user', content: message }];
+    setChatHistory(newHistory);
+    setIsGeneratingInsights(true);
+
+    try {
+        const chatInput: MedGemmaChatInput = {
+             evaluation: {
+                ...evaluation,
+                resourceUsage: `${evaluation.resourceUsage} MB`,
+                modelParameters: "Not available",
+                modelTestingSummary: "Not available",
+             },
+             history: newHistory,
+        };
+
+      const result = await chatWithMedGemma(chatInput);
+      setChatHistory(prev => [...prev, { role: 'model', content: result.message }]);
+
+    } catch (error) {
+        console.error("Error sending message:", error);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Failed to get a response from the AI. Please try again."
+        });
+        setChatHistory(prev => [...prev, {role: 'model', content: 'Sorry, I encountered an error. Please try again.'}]);
+    } finally {
+        setIsGeneratingInsights(false);
+    }
+
   }
 
 
@@ -117,7 +160,7 @@ export default function EvaluationResultPage() {
             <h1 className="text-xl font-semibold">Evaluation Result</h1>
         </div>
         <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={handleGetInsights} disabled={isGeneratingInsights}><Bot className="mr-2 h-4 w-4" /> Get Insights</Button>
+            <Button variant="outline" onClick={handleOpenChat}><Bot className="mr-2 h-4 w-4" /> Chat with MedGemma</Button>
             <Button><Download className="mr-2 h-4 w-4" /> Download Report</Button>
         </div>
       </header>
@@ -193,8 +236,9 @@ export default function EvaluationResultPage() {
     <GetInsightsDialog
         open={isInsightsDialogOpen}
         onOpenChange={setInsightsDialogOpen}
-        insights={insights}
+        chatHistory={chatHistory}
         isLoading={isGeneratingInsights}
+        onSendMessage={handleSendMessage}
     />
     </>
   );
