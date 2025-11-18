@@ -53,14 +53,6 @@ export function ModelsTable({ models }: ModelsTableProps) {
     });
   };
 
-  const handleViewDetails = (modelId: string) => {
-    // This will be implemented in a future step
-    toast({
-      title: 'Not Implemented',
-      description: 'Viewing model details is not yet implemented.',
-    });
-  };
-
   return (
     <div className="mt-4 border rounded-lg">
       <Table>
@@ -80,27 +72,26 @@ export function ModelsTable({ models }: ModelsTableProps) {
               </TableCell>
               <TableCell>{new Date(model.uploadDate).toLocaleDateString()}</TableCell>
               <TableCell className="text-right">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => handleViewDetails(model.id)}>
-                      View Details
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
+                 <div className="flex items-center justify-end gap-2">
+                    <Button variant="outline" size="sm" asChild>
                       <Link href={`/dashboard/evaluations/${model.id}`}>Run Evaluation</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className="text-red-500"
-                      onClick={() => handleDelete(model.id, model.modelName)}
-                    >
-                      Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          className="text-red-500"
+                          onClick={() => handleDelete(model.id, model.modelName)}
+                        >
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
               </TableCell>
             </TableRow>
           ))}
